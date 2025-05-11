@@ -1,0 +1,43 @@
+/**
+ * src/models/user.model.ts
+ *
+ * Pure TypeScript types/interfaces matching the 'users' table schema.
+ */
+
+/**
+ * Represents a user row in the database.
+ */
+export interface User {
+  id: number;
+  email: string;
+  phone_number?: string;
+  is_phone_verified: boolean;
+  password_hash: string;
+  is_verified: boolean;
+  verification_token?: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+/**
+ * Data required to insert a new user into the database.
+ * This DTO aligns with the columns in the 'users' table.
+ */
+export interface CreateUserDTO {
+  email: string;
+  phone_number?: string;
+  password_hash: string;
+  password:string;
+}
+
+/**
+ * Fields allowed when updating an existing user.
+ */
+export interface UpdateUserDTO {
+  email?: string;
+  phone_number?: string;
+  is_phone_verified?: boolean;
+  password_hash?: string;
+  is_verified?: boolean;
+  verification_token?: string;
+}
