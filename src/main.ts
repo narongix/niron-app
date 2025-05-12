@@ -1,45 +1,53 @@
 'use strict'
-// require('dotenv-flow/config');
 import 'dotenv-flow/config';
 import morgan from 'morgan';
 import express, { Request, Response } from 'express';
 import pino from 'pino';
 import pinoHttp from 'pino-http';
 import userRouter from './routes/user.route';
-import {authMiddleware} from './auth/auth.middlware';
-import authRouter from './routes/auth.route';
-
+import passport from './config/passport';
+import authRouter from './auth/auth.router';
+import { AuthService } from './auth/auth.service';
+import logger from './config/pino';
 
 const app = express();
 
-//logging middleware
-//if node env is development, set transport to pino-pretty, if not, there's no transport
-let pinoOptions = {};
-if (process.env.NODE_ENV === 'development') {
-    pinoOptions = {
-        transport: {
-            target: 'pino-pretty',
-            options: {
-                colorize: true
-            }
-        }
-    };
-} // else goes here, but for now it may not be necessary
-const logger = pino(pinoOptions)
 
 //parse application/json
 app.use(express.json());
 app.use(morgan('combined'));
-app.use(pinoHttp({ logger })); 
 
-// Public routes:
+// configuring pinoo-http logging middleware
+// -------------------------------------------------
+
+// 1) Create your core logger with pino-pretty filtering out pid, hostname, and time
+
+
+
+// 2) pino-http: only emit our custom message
+app.use(pinoHttp({
+    logger,
+    serializers: {
+        // don’t include req/res objects
+        req: () => undefined,
+        res: () => undefined,
+    },
+    customSuccessMessage: (req, res) => {
+
+        return `${req.method} ${req.url} -> ${res.statusCode}`;
+    },
+    customErrorMessage: (req, res, err) =>
+        `${req.method} ${req.url} X ${err.message}`
+}));
+
+
+app.use(passport.initialize());
+
+// Public routes
 app.use('/auth', authRouter);
-// Apply bearer-token guard:
-app.use(authMiddleware);
 
-
-// Protected routes:
-app.use('/users', userRouter);
+// Protected routes (all under /users require a valid JWT)
+app.use('/users', AuthService.jwt, userRouter);
 
 // coerce PORT to a number, fall back to 3000 if unset
 const PORT = parseInt(process.env.PORT ?? '3000', 10);

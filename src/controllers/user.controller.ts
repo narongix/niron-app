@@ -16,5 +16,11 @@ class UserController {
         res.status(200).json(user);
     }
 
+    async getAll(req: Request, res: Response) {
+        // console.log('Controller');
+        const users = await UserService.getAll();
+        res.status(200).json(users);
+    }
+
 }
 export default new UserController;

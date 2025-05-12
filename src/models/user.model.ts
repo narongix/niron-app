@@ -27,7 +27,7 @@ export interface CreateUserDTO {
   email: string;
   phone_number?: string;
   password_hash: string;
-  password:string;
+  password: string;
 }
 
 /**
@@ -41,3 +41,5 @@ export interface UpdateUserDTO {
   is_verified?: boolean;
   verification_token?: string;
 }
+
+export type PublicUser = Omit<User, 'password_hash'>;
