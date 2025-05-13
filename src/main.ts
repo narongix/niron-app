@@ -26,7 +26,7 @@ app.use(passport.initialize());
 app.use('/auth', authRouter);
 app.use('/public', userPublicRoute);
 // Protected routes (all under /users require a valid JWT)
-app.use('/users', userRouter); //, AuthService.jwt
+app.use('/users', userRouter); // , AuthService.jwt
 
 
 

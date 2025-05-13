@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from 'uuid';
 export class AuthService {
 
   // your existing JWT guard can stay as-is:
-  static jwt = passport.authenticate('jwt', { session: false });
+  static jwt = passport.authenticate('jwt', { session: false, failWithError: true });
 
   // programmatic wrap of passport-local
   private static authenticateLocal(req: Request): Promise<User> {

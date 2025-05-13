@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import userController from '../user/user.controller';
 import { AuthService } from './auth.service';
+import { authMiddleware } from './auth.middleware';
 
 const router = Router();
 
@@ -30,7 +31,7 @@ router.post('/refresh', async (req: Request, res: Response) => {
 
 router.post(
   '/logout',
-  AuthService.jwt,
+  authMiddleware,
   async (req: Request, res: Response) => {
     try {
       await AuthService.logout(req);

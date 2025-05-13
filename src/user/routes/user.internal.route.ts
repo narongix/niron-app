@@ -9,5 +9,5 @@ import { authMiddleware }  from "../../auth/auth.middleware";
 const router = Router();
 
 //internal routes
-router.get('/all', authMiddleware, userController.getAll.bind(userController));
+router.get('/all',authMiddleware, userController.getAll.bind(userController)); //, authMiddleware
 export default router;
