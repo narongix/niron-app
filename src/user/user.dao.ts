@@ -1,5 +1,5 @@
 import db from '../db';
-import { User, CreateUserDTO, UpdateUserDTO,PublicUser } from '../models/user.model';
+import { User, CreateUserDTO, UpdateUserDTO,PublicUser } from '../user/user.model';
 
 export class UserDAO {
     static table = 'users';
@@ -33,7 +33,6 @@ export class UserDAO {
             .select(
                 'id',
                 'email',
-                'phone_number',
                 'is_phone_verified',
                 'is_verified',
                 'verification_token',

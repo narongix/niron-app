@@ -1,12 +1,14 @@
+//main.ts
 'use strict'
 import 'dotenv-flow/config';
 import morgan from 'morgan';
 import express, { Request, Response } from 'express';
 import pino from 'pino';
 import pinoHttp from 'pino-http';
-import userRouter from './routes/user.route';
+import userRouter from './user/routes/user.internal.route';
+import userPublicRoute from './user/routes/user.public.route';
 import passport from './config/passport';
-import authRouter from './auth/auth.router';
+import authRouter from './auth/auth.route';
 import { AuthService } from './auth/auth.service';
 import logger from './config/pino';
 
@@ -15,16 +17,22 @@ const app = express();
 
 //parse application/json
 app.use(express.json());
+
+
+// Security
+// -------------------------
+app.use(passport.initialize());
+// Public routes
+app.use('/auth', authRouter);
+app.use('/public', userPublicRoute);
+// Protected routes (all under /users require a valid JWT)
+app.use('/users', userRouter); //, AuthService.jwt
+
+
+
+//Logging
+// -------------------------
 app.use(morgan('combined'));
-
-// configuring pinoo-http logging middleware
-// -------------------------------------------------
-
-// 1) Create your core logger with pino-pretty filtering out pid, hostname, and time
-
-
-
-// 2) pino-http: only emit our custom message
 app.use(pinoHttp({
     logger,
     serializers: {
@@ -39,15 +47,6 @@ app.use(pinoHttp({
     customErrorMessage: (req, res, err) =>
         `${req.method} ${req.url} X ${err.message}`
 }));
-
-
-app.use(passport.initialize());
-
-// Public routes
-app.use('/auth', authRouter);
-
-// Protected routes (all under /users require a valid JWT)
-app.use('/users', AuthService.jwt, userRouter);
 
 // coerce PORT to a number, fall back to 3000 if unset
 const PORT = parseInt(process.env.PORT ?? '3000', 10);

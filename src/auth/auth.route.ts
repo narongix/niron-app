@@ -1,13 +1,44 @@
-import { Router } from 'express';
-import userController from '../controllers/user.controller';
+import { Router, Request, Response } from 'express';
+import userController from '../user/user.controller';
+import { AuthService } from './auth.service';
 
-// AuthRouter handles registration and login (public endpoints)
-const authRouter = Router();
+const router = Router();
 
-// Anyone can register (admin-created or self-signup)
-authRouter.post('/register', userController.register.bind(userController));
+// still public registration:
+router.post('/register', userController.register.bind(userController));
 
-// Public login endpoint returns a JWT token after validating credentials
-authRouter.post('/login', userController.login.bind(userController));
+// now login is just one clean async handler:
+router.post('/login', async (req: Request, res: Response) => {
+  try {
+    const { user, accessToken, refreshToken } = await AuthService.login(req);
+    res.json({ user, accessToken, refreshToken });
+  } catch (err: any) {
+    console.error('Login error:', err);
+    res.status(401).json({ message: err.message });
+  }
+});
 
-export default authRouter;
+// Refresh endpoint (public)
+router.post('/refresh', async (req: Request, res: Response) => {
+  try {
+    const tokens = await AuthService.refresh(req);
+    res.json(tokens);
+  } catch (err: any) {
+    res.status(401).json({ message: err.message });
+  }
+});
+
+router.post(
+  '/logout',
+  AuthService.jwt,
+  async (req: Request, res: Response) => {
+    try {
+      await AuthService.logout(req);
+      res.sendStatus(204);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message });
+    }
+  }
+);
+
+export default router;

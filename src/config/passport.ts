@@ -1,8 +1,10 @@
+
+//passport.ts
 import passport from 'passport';
 import { Strategy as LocalStrategy } from 'passport-local';
 import { ExtractJwt, Strategy as JwtStrategy, StrategyOptions as JwtOptions } from 'passport-jwt';
 import bcrypt from 'bcrypt';
-import { UserDAO } from '../dao/user.dao';
+import { UserDAO } from '../user/user.dao';
 // import { JWT_SECRET } from '../config';
 
 // Ensure the JWT secret is defined at startup
@@ -51,6 +53,7 @@ passport.use(
         try {
             const user = await UserDAO.findById(payload.userId);
             if (!user) {
+                console.log('User not found');
                 return done(null, false);
             }
             return done(null, user);
