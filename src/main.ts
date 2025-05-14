@@ -8,8 +8,8 @@ import pinoHttp from 'pino-http';
 import userRouter from './user/routes/user.internal.route';
 import userPublicRoute from './user/routes/user.public.route';
 import passport from './config/passport';
-import authRouter from './auth/auth.route';
-import { AuthService } from './auth/auth.service';
+import authRouter from './authentication/auth.route';
+import { AuthService } from './authentication/auth.service';
 import logger from './config/pino';
 
 const app = express();

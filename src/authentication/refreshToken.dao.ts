@@ -1,6 +1,4 @@
 import db from '../db';
-import { Knex } from 'knex';
-
 const TABLE = 'refresh_tokens';
 
 export interface RefreshToken {
