@@ -12,7 +12,7 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
             if (!user) {
 
                 const key = info.message ?? 'Unauthorized';
-                console.log('key', key);
+                // console.log('key', key);
                 const { code, message } = AuthErrorMap[key] || AuthErrorMap.Unauthorized;
                 return res.status(401).json({ code, message });
             }

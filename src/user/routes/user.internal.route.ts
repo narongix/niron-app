@@ -10,4 +10,5 @@ const router = Router();
 
 //internal routes
 router.get('/all',authMiddleware, userController.getAll.bind(userController)); //, authMiddleware
+router.patch('/:id/roles', authMiddleware, userController.setRoles.bind(userController)); //, authMiddleware
 export default router;

@@ -3,9 +3,6 @@ import { UserDAO } from './user.dao'
 import { User, CreateUserDTO, UpdateUserDTO, PublicUser } from './user.model';
 import jwt from 'jsonwebtoken';
 import logger from '../config/pino';
-import { JWT_SECRET } from '../config/config';
-
-
 
 
 //console.log the jwt secret to see if it is defined in color blue
@@ -47,6 +44,20 @@ export class UserService {
         );
         //remove fields from user object
         return users;
+    }
+
+    static async setRoles(userId: number, roleNames: string[]) {
+        // 1) Log at INFO level to indicate the operation has started
+        logger.info({ module: 'UserService', action: 'setRoles' }, 'Setting roles for user');
+
+        // 2) Perform the DB call
+        await UserDAO.setRoles(userId, roleNames);
+
+        // 3) Log at DEBUG (more verbose) with metadata
+        logger.debug(
+            { module: 'UserService', action: 'setRoles', userId, roles: roleNames },
+            'Set roles for user'
+        );
     }
 
 }

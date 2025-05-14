@@ -1,8 +1,10 @@
 import db from '../db';
-import { User, CreateUserDTO, UpdateUserDTO,PublicUser } from '../user/user.model';
+import { User, CreateUserDTO, UpdateUserDTO, PublicUser } from '../user/user.model';
 
 export class UserDAO {
     static table = 'users';
+    static ROLES_TBL = 'roles';
+    static USER_ROLES_TBL = 'user_roles';
 
     static async create(data: CreateUserDTO): Promise<User> {
         const dataObj = {
@@ -14,12 +16,23 @@ export class UserDAO {
         return user;
     }
     static async findByEmail(email: string): Promise<User | null> {
+        // 1) load the base user
         const [user] = await db<User>(this.table).where({ email });
-        return user || null;
+        if (!user) return null;
+
+        // 2) load their roles
+        const roles = await this.loadRoles(user.id);
+
+        return { ...user, roles };
     }
     static async findById(id: number): Promise<User | null> {
         const [user] = await db<User>(this.table).where({ id });
-        return user || null;
+        if (!user) return null;
+
+        // 2) load their roles
+        const roles = await this.loadRoles(user.id);
+
+        return { ...user, roles };
     }
 
     // 1) Internal—fetches everything (e.g. for admin dashboards):
@@ -40,4 +53,47 @@ export class UserDAO {
                 'updated_at'
             );
     }
+
+    //Set user role without deleting the existing roles
+
+    static loadRoles = async (userId: number): Promise<string[]> => {
+        // 2) load their roles
+        const roles: string[] = await db<string>(this.ROLES_TBL)
+            .join(this.USER_ROLES_TBL, `${this.ROLES_TBL}.id`, `${this.USER_ROLES_TBL}.role_id`)
+            .where(`${this.USER_ROLES_TBL}.user_id`, userId)
+            .pluck(`${this.ROLES_TBL}.name`);
+        return roles;
+    }
+
+    /**
+ * Assign exactly this set of roles (by name) to the given user.
+ * Old roles are removed, new ones inserted in one transaction.
+ */
+    static async setRoles(userId: number, roleNames: string[]): Promise<void> {
+        console.log('setRoles DAO');
+        // 1. fetch role IDs for the provided names
+        const rows = await db(this.ROLES_TBL)
+            .whereIn('name', roleNames)
+            .select('id');
+        const roleIds = rows.map(r => r.id);
+
+        // 2. run in a transaction for atomicity
+        await db.transaction(async trx => {
+            // remove whatever roles the user had
+            await trx(this.USER_ROLES_TBL)
+                .where({ user_id: userId })
+                .del();
+
+            // insert only if there are roles to assign
+            if (roleIds.length > 0) {
+                const inserts = roleIds.map(roleId => ({
+                    user_id: userId,
+                    role_id: roleId
+                }));
+                await trx(this.USER_ROLES_TBL).insert(inserts);
+            }
+        });
+    }
+
+
 }

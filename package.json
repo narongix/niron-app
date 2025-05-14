@@ -23,6 +23,7 @@
     "dev": "cross-env NODE_ENV=development ts-node-dev --respawn --transpile-only src/main.ts",
     "test": "cross-env NODE_ENV=test jest --runInBand --detectOpenHandles",
     "migrate:make": "cross-env NODE_ENV=development knex migrate:make",
+    "seed:make": "cross-env NODE_ENV=development knex seed:make",
     "migrate:latest": "cross-env NODE_ENV=development knex migrate:latest",
     "migrate:rollback": "cross-env NODE_ENV=development knex migrate:rollback",
     "migrate:status": "cross-env NODE_ENV=development knex migrate:status",
@@ -35,7 +36,8 @@
     "db:test:reset": "npm run migrate:rollback:test && npm run migrate:latest:test && npm run seed:run:test",
     "db:check": "cross-env NODE_ENV=development ts-node scripts/dbCheck.ts",
     "db:check:test": "cross-env NODE_ENV=test ts-node scripts/dbCheck.ts",
-    "db:check:prod": "node dist/scripts/dbCheck.js"
+    "db:check:prod": "node dist/scripts/dbCheck.js",
+    "playground":"ts-node src/playground.ts"
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
