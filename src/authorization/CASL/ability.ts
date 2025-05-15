@@ -7,7 +7,7 @@ export function defineAbilityFor(user: User) {
     if (user.roles.includes('admin')) {
         // admins can do absolutely everything
         can('manage', 'all');
-    } else if (user.roles.includes('editor')) {
+    } else if (user.roles.includes('moderator')) {
         // editors can read users, but NOT update roles
         can('read', 'User');
         // …other editor permissions…

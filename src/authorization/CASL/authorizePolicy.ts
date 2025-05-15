@@ -10,7 +10,10 @@ export const authorizePolicy = (action: string, subject: string): RequestHandler
 
         if (!ability.can(action, subject)) {
             // Send 403 and exit the middleware without returning a Response object
-            res.status(403).json({ message: 'Forbidden' });
+            res.status(403).json({ 
+                message: 'You do not have permission to perform this action.', 
+                CODE: 'UNAUTHORIZED',
+            });
             return;  // implicitly void
         }
 

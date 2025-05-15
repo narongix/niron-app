@@ -11,12 +11,16 @@ import passport from './config/passport';
 import authRouter from './authentication/auth.route';
 import { AuthService } from './authentication/auth.service';
 import logger from './config/pino';
+import cors from 'cors';
+
 
 const app = express();
-
+app.use(cors());
 
 //parse application/json
 app.use(express.json());
+
+
 
 
 // Security
