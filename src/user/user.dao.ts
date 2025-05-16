@@ -13,6 +13,15 @@ export class UserDAO {
             password_hash: data.password_hash,
         }
         const [user] = await db<User>(this.table).insert(dataObj).returning('*');
+        // insert addresses if provided
+        if (data.addresses && data.addresses.length > 0) {
+            const addressInserts = data.addresses.map(addr => ({
+                street_details: addr.street_details,
+                commune_id: addr.commune_id,
+                user_id: user.id
+            }));
+            await db('addresses').insert(addressInserts);
+        }
         return user;
     }
     static async findByEmail(email: string): Promise<User | null> {

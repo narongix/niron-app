@@ -24,11 +24,17 @@ export interface User {
  * Data required to insert a new user into the database.
  * This DTO aligns with the columns in the 'users' table.
  */
+export interface AddressInput {
+  street_details: string;
+  commune_id: number;
+}
+
 export interface CreateUserDTO {
   email: string;
   phone_number?: string;
   password_hash: string;
   password: string;
+  addresses?: AddressInput[];
 }
 
 /**
