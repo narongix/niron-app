@@ -28,11 +28,11 @@ passport.use(
             try {
                 const user = await UserDAO.findByEmail(email);
                 if (!user) {
-                    return done(null, false, { message: 'Incorrect email.' });
+                    return done(null, false, { message: 'Incorrect email' });
                 }
                 const match = await bcrypt.compare(password, user.password_hash);
                 if (!match) {
-                    return done(null, false, { message: 'Incorrect password.' });
+                    return done(null, false, { message: 'Incorrect password' });
                 }
                 return done(null, user);
             } catch (err) {
