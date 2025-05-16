@@ -8,12 +8,12 @@ export async function seed(knex: Knex): Promise<void> {
   await knex('countries').del();
 
   // 2) seed country
-  const [country] = await knex< { id: number } >('countries')
+  const [country] = await knex('countries')
     .insert({ name_en: 'Cambodia', name_kh: 'Cambodia', code: 'KH' })
     .returning('id');
 
   // 3) seed city/province
-  const [cityProvince] = await knex<{ id: number }>('city_provinces')
+  const [cityProvince] = await knex('city_provinces')
     .insert({ name_en: 'Phnom Penh', name_kh: 'Phnom Penh', country_id: country })
     .returning('id');
 
@@ -197,7 +197,7 @@ export async function seed(knex: Knex): Promise<void> {
   ];
 
   for (const { district, communes } of data) {
-    const [distId] = await knex<{ id: number }>('districts')
+    const [distId] = await knex('districts')
       .insert({
         name_en: district,
         name_kh: district,
