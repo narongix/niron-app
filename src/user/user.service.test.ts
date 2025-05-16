@@ -32,7 +32,7 @@ describe('UserService.register', () => {
     const result = await UserService.register(dto);
 
     expect(bcrypt.hash).toHaveBeenCalledWith(dto.password, 12);
-    expect(UserDAO.create).toHaveBeenCalledWith({
+    expect((UserDAO.create as jest.Mock)).toHaveBeenCalledWith({
       ...dto,
       password_hash: 'hashed_pw'
     });
