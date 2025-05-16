@@ -6,12 +6,13 @@ import { UserDAO } from './user.dao';
 import { CreateUserDTO } from './user.model';
 
 const execAsync = util.promisify(exec);
+jest.setTimeout(30000);
 
 describe('User integration test', () => {
   beforeAll(async () => {
     // reset test database: rollback, migrate, seed
     await execAsync('npm run db:test:reset');
-  });
+  }, 30000);
 
   afterAll(async () => {
     await db.destroy();
