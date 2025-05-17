@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { authMiddleware } from './auth.middleware';
 import { validateBody } from '../middlwares/validate';
 import { registerSchema } from './schema/register.schema';
+import logger from '../config/pino';
 
 const router = Router();
 
@@ -19,7 +20,7 @@ router.post('/login', async (req: Request, res: Response) => {
     const { user, accessToken, refreshToken } = await AuthService.login(req);
     res.json({ user, accessToken, refreshToken });
   } catch (err: any) {
-    console.error('Login error:', err);
+    logger.warn({ error: err }, 'Failed login attempt');
     res.status(401).json({ message: err.message });
   }
 });

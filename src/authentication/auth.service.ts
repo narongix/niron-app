@@ -4,6 +4,7 @@ import { Request } from 'express';
 import { JWT_SECRET, REFRESH_TOKEN_EXPIRY_DAYS } from '../config/config';
 import { User } from '../user/user.model';
 import { RefreshTokenDAO } from './refreshToken.dao';
+import logger from '../config/pino';
 import { v4 as uuidv4 } from 'uuid';
 
 export class AuthService {
@@ -44,6 +45,7 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
     await RefreshTokenDAO.create(user.id, refreshToken, expiresAt);
     // console.log({ user, accessToken, refreshToken })
+    logger.info({ userId: user.id }, 'User has successfully logged in');
     return { user, accessToken, refreshToken };
   }
 
