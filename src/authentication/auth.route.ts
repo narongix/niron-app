@@ -20,7 +20,10 @@ router.post('/login', async (req: Request, res: Response) => {
     const { user, accessToken, refreshToken } = await AuthService.login(req);
     res.json({ user, accessToken, refreshToken });
   } catch (err: any) {
-    logger.warn({ error: err }, 'Failed login attempt');
+    logger.warn(
+      { error: err, email: req.body.email },
+      `Failed login attempt for ${req.body.email}`
+    );
     res.status(401).json({ message: err.message });
   }
 });

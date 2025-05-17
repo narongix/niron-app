@@ -45,7 +45,10 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
     await RefreshTokenDAO.create(user.id, refreshToken, expiresAt);
     // console.log({ user, accessToken, refreshToken })
-    logger.info({ userId: user.id }, 'User has successfully logged in');
+    logger.info(
+      { userId: user.id, email: user.email },
+      `User ${user.email} (ID: ${user.id}) has successfully logged in`
+    );
     return { user, accessToken, refreshToken };
   }
 
