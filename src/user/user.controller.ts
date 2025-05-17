@@ -53,7 +53,7 @@ class UserController {
     }
     async getUserWithDetails(req: Request, res: Response): Promise<void> {
         const user = await UserService.getUserWithDetails(+req.params.id);
-        console.log({ user })
+        // console.log({ user })
         if (!user) {
             res.sendStatus(404);
             return;

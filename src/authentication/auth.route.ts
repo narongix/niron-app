@@ -10,7 +10,7 @@ const router = Router();
 
 // still public registration:
 router.post('/register',
-  
+
   validateBody(registerSchema),
   userController.register.bind(userController));
 
@@ -18,6 +18,11 @@ router.post('/register',
 router.post('/login', async (req: Request, res: Response) => {
   try {
     const { user, accessToken, refreshToken } = await AuthService.login(req);
+    // console.log({ user, accessToken, refreshToken })
+    logger.info(
+      { userId: user.id, email: user.email },
+      `User ${user.email} (ID: ${user.id}) has successfully logged in`
+    );
     res.json({ user, accessToken, refreshToken });
   } catch (err: any) {
     logger.warn(

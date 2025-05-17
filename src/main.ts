@@ -25,7 +25,25 @@ app.use(express.json());
 // -------------------------
 app.use(morgan('combined'));
 
-
+// app.use(pinoHttp({
+//     logger: logger,
+//     genReqId: (req, res) => {
+//         return req.id;
+//     },
+//     customAttributeKeys: {
+//         req: 'request',
+//         res: 'response',
+//         err: 'error',
+//         reqId: 'requestId',
+//         responseTime: 'responseTime'
+//     },
+//     customProps: (req:any, res:any) => {
+//         return {
+//             userId: req.user?.id,
+//             userRole: req.user?.roles
+//         };
+//     }
+// }));
 
 // Security
 // -------------------------

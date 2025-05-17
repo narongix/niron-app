@@ -12,8 +12,9 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
             if (!user) {
 
                 const key = info.message ?? 'Unauthorized';
-                // console.log('key', key);
-                const { code, message } = AuthErrorMap[key] || AuthErrorMap.Unauthorized;
+            
+                const { code, message } = AuthErrorMap[key] || AuthErrorMap.Unauthorized; 
+                logger.warn({ error: info }, `Auth error: ${key}`);
                 return res.status(401).json({ code, message });
             }
 
@@ -27,23 +28,11 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
 
 export const AuthErrorMap: Record<string, { code: string; message: string }> = {
     // thrown by jsonwebtoken when `exp` < now
-    TokenExpiredError: {
+    'jwt expired': {
         code: 'TOKEN_EXPIRED',
         message: 'Your access token has expired',
     },
 
-    // thrown by jsonwebtoken when `nbf` > now
-    NotBeforeError: {
-        code: 'TOKEN_NOT_ACTIVE',
-        message: 'Your access token is not active yet',
-    },
-
-    // any other JWT validation error:
-    // malformed, bad signature, wrong audience/issuer, etc.
-    JsonWebTokenError: {
-        code: 'INVALID_TOKEN',
-        message: 'Your access token is invalid',
-    },
 
     // when no token is found in the request (e.g. no Bearer header)
     'No auth token': {
