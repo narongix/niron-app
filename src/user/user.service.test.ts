@@ -7,7 +7,7 @@ jest.mock('./user.dao');
 
 describe('UserService.register', () => {
   it('should hash the password and call UserDAO.create with address data', async () => {
-    (bcrypt.hash as jest.MockedFunction<typeof bcrypt.hash>).mockResolvedValue('hashed_pw');
+    (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_pw');
     const dto = {
       email: 'jane@example.com',
       password: 'plaintext',

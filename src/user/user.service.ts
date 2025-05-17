@@ -10,8 +10,6 @@ import logger from '../config/pino';
 
 export class UserService {
     static async register(dto: CreateUserDTO) {
-        //add a console log to see if this function is hit in green color
-        console.log('\x1b[32m%s\x1b[0m', 'Registering user.');
         const hash = await bcrypt.hash(dto.password, 12);
         return UserDAO.create({ ...dto, password_hash: hash });
     }
@@ -59,5 +57,11 @@ export class UserService {
             'Set roles for user'
         );
     }
+
+    static async getUserWithDetails(userId: number): Promise<User | null> {
+        const user = await UserDAO.findUserWithDetails(userId);
+        return user;
+    }
+
 
 }

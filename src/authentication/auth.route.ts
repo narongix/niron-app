@@ -2,11 +2,16 @@ import { Router, Request, Response } from 'express';
 import userController from '../user/user.controller';
 import { AuthService } from './auth.service';
 import { authMiddleware } from './auth.middleware';
+import { validateBody } from '../middlwares/validate';
+import { registerSchema } from './schema/register.schema';
 
 const router = Router();
 
 // still public registration:
-router.post('/register', userController.register.bind(userController));
+router.post('/register',
+  
+  validateBody(registerSchema),
+  userController.register.bind(userController));
 
 // now login is just one clean async handler:
 router.post('/login', async (req: Request, res: Response) => {

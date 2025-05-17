@@ -17,7 +17,8 @@ export interface User {
   verification_token?: string;
   created_at: Date;
   updated_at: Date;
-  roles: string[]; // Optional: if you want to include roles in the user model
+  roles: string[]; // Optional: if you want to include roles in the user model,
+  addresses?: AddressInput[];
 }
 
 /**

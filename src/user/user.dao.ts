@@ -102,7 +102,65 @@ export class UserDAO {
                 await trx(this.USER_ROLES_TBL).insert(inserts);
             }
         });
+
+
     }
 
+
+    static async findUserWithDetails(userId: number): Promise<User | null> {
+        const row = await db('users')
+            .select(
+                'users.id',
+                'users.email',
+                'users.phone_number',
+                'users.is_phone_verified',
+                'users.is_verified',
+                'users.verification_token',
+                'users.created_at',
+                'users.updated_at',
+                // aggregate roles into a text[]:
+                db.raw(`
+        coalesce(
+          array_agg(distinct roles.name) 
+          filter (where roles.name is not null), 
+          '{}'
+        ) as roles
+      `),
+                // aggregate addresses into JSON objects
+                db.raw(`
+        coalesce(
+          jsonb_agg(distinct to_jsonb(addresses.*)) 
+          filter (where addresses.id is not null), 
+          '[]'
+        ) as addresses
+      `)
+            )
+            .leftJoin('user_roles', 'users.id', 'user_roles.user_id')
+            .leftJoin('roles', 'user_roles.role_id', 'roles.id')
+            .leftJoin('addresses', 'users.id', 'addresses.user_id')
+            .where('users.id', userId)
+            .groupBy('users.id')
+            .first();
+
+        if (!row) return null;
+
+        // TypeScript will see `row.roles` as string[] and `row.addresses` as any[].
+        return {
+            ...row,
+            roles: row.roles,
+            addresses: row.addresses
+        };
+    }
+
+    // //retrieve user details by id
+    // static async getUserById(id: number): Promise<User | null> {
+    //     const [user] = await db<User>(this.table).where({ id });
+    //     if (!user) return null;
+
+    //     // 2) load their roles
+    //     const roles = await this.loadRoles(user.id);
+
+    //     return { ...user, roles };
+    // }
 
 }
