@@ -17,7 +17,7 @@ export interface User {
   verification_token?: string;
   created_at: Date;
   updated_at: Date;
-  roles: string[]; // Optional: if you want to include roles in the user model,
+  roles: { role: string }[]; // Optional: if you want to include roles in the user model,
   addresses?: AddressInput[];
 }
 
@@ -36,15 +36,18 @@ export interface CreateUserDTO {
   password_hash: string;
   password: string;
   addresses?: AddressInput[];
+  roles: { role: string }[];
 }
 
 /**
  * Fields allowed when updating an existing user.
  */
 export interface UpdateUserDTO {
+  id: number
   email?: string;
   phone_number?: string;
   is_phone_verified?: boolean;
+  password: string;
   password_hash?: string;
   is_verified?: boolean;
   verification_token?: string;

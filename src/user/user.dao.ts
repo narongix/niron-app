@@ -152,6 +152,25 @@ export class UserDAO {
         };
     }
 
+
+    static async deleteUser(userId: number): Promise<void> {
+
+        return await db(this.table).where({ id: userId }).del();
+    }
+
+    static async updateUser(dto: UpdateUserDTO): Promise<User> {
+        const dataObj = {
+            email: dto.email,
+            phone_number: dto.phone_number,
+            is_phone_verified: dto.is_phone_verified,
+            password_hash: dto.password_hash,
+            is_verified: dto.is_verified,
+            verification_token: dto.verification_token
+        }
+        const [user] = await db<User>(this.table).where({ id: dto.id }).update(dataObj).returning('*');
+        return user;
+    }
+
     // //retrieve user details by id
     // static async getUserById(id: number): Promise<User | null> {
     //     const [user] = await db<User>(this.table).where({ id });

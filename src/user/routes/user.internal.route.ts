@@ -13,12 +13,23 @@ router.get('/all', authMiddleware, userController.getAll.bind(userController)); 
 // set roles
 router.patch(
     '/:id/roles',
-   
+
     authMiddleware,
-    authorizePolicy('update', 'User'),
+    // authorizePolicy('update', 'User'),
     userController.setRoles.bind(userController)); //, authMiddleware
 //get user by id
 router.get('/:id', authMiddleware, userController.getUserWithDetails.bind(userController)); //, authMiddleware
+router.delete('/:id',
+    authMiddleware,
+    authorizePolicy('delete', 'User'),
+    userController.deleteUser.bind(userController));
+
+//update user
+router.patch('/:id',
+    authMiddleware,
+    authorizePolicy('update', 'User'),
+    userController.updateUser.bind(userController)
+);
 //
 
 export default router;

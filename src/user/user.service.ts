@@ -11,7 +11,15 @@ import logger from '../config/pino';
 export class UserService {
     static async register(dto: CreateUserDTO) {
         const hash = await bcrypt.hash(dto.password, 12);
-        return UserDAO.create({ ...dto, password_hash: hash });
+        //get the user id and update the user roles
+        const user = await UserDAO.create({ ...dto, password_hash: hash });
+        //map object of user to an array of user roles
+        const rolesArray = dto.roles.map(role => role.role);
+        console.log({ "userId": user.id, userRole: dto.roles });
+        await UserDAO.setRoles(user.id, rolesArray);
+        user.roles = dto.roles;
+        return user;
+
     }
 
     static async getAll() {
@@ -63,5 +71,35 @@ export class UserService {
         return user;
     }
 
+    static async deleteUser(userId: number): Promise<void> {
+        const user = await UserDAO.findById(userId);
+        console.log({ user });
+        if (user) {
+            if (user.roles.some(r => r.role === 'admin')) {
+                throw new Error('Cannot delete admin user');
+            }
+            await UserDAO.deleteUser(userId);
+            logger.info({ module: 'UserService', action: 'delete user', userId });
+        } else {
+
+            throw new Error('User not found');
+        }
+    }
+
+    static async updateUser(dto: UpdateUserDTO): Promise<User> {
+
+        const user = await UserDAO.findById(dto.id);
+        if (!user) {
+            throw new Error('User not found');
+        }
+        if (dto.password) {
+            dto.password_hash = await bcrypt.hash(dto.password, 12);
+        }
+        const updatedUser = await UserDAO.updateUser(dto);
+        return updatedUser;
+    }
+
 
 }
+
+

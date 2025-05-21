@@ -29,6 +29,7 @@
     "seed:make": "cross-env NODE_ENV=development knex seed:make",
     "migrate:latest": "cross-env NODE_ENV=development knex migrate:latest",
     "migrate:rollback": "cross-env NODE_ENV=development knex migrate:rollback",
+     "migrate:rollbackall": "cross-env NODE_ENV=development knex migrate:rollback --all",
     "migrate:status": "cross-env NODE_ENV=development knex migrate:status",
     "seed:run": "cross-env NODE_ENV=development knex seed:run",
     "migrate:make:test": "cross-env NODE_ENV=test knex migrate:make --env test",
