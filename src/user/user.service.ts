@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { UserDAO } from './user.dao'
-import { User, CreateUserDTO, UpdateUserDTO, PublicUser } from './user.model';
+import { User, CreateUserDTO, UpdateUserDTO, PublicUser, RegisterUserDTO } from './user.model';
 import jwt from 'jsonwebtoken';
 import logger from '../config/pino';
 
@@ -9,13 +9,13 @@ import logger from '../config/pino';
 // console.log('\x1b[34m%s\x1b[0m', `JWT_SECRET: ${JWT_SECRET}`);
 
 export class UserService {
-    static async register(dto: CreateUserDTO) {
+    static async register(dto: RegisterUserDTO ) {
         const hash = await bcrypt.hash(dto.password, 12);
         //get the user id and update the user roles
         const user = await UserDAO.create({ ...dto, password_hash: hash });
         //map object of user to an array of user roles
         const rolesArray = dto.roles.map(role => role.role);
-        console.log({ "userId": user.id, userRole: dto.roles });
+        console.log({ "userId": user.id, userRole: rolesArray });
         await UserDAO.setRoles(user.id, rolesArray);
         user.roles = dto.roles;
         return user;

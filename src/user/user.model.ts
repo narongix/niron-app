@@ -7,20 +7,15 @@
 /**
  * Represents a user row in the database.
  */
-export interface User {
-  id: number;
-  email: string;
-  phone_number?: string;
-  is_phone_verified: boolean;
-  password_hash: string;
-  is_verified: boolean;
-  verification_token?: string;
-  created_at: Date;
-  updated_at: Date;
-  roles: { role: string }[]; // Optional: if you want to include roles in the user model,
-  addresses?: AddressInput[];
-}
 
+import { z } from 'zod';
+import { userSchema, createUserSchema, registerUserSchema } from '@my-org/schemas';
+
+
+
+export type User = z.infer<typeof userSchema>
+export type RegisterUserDTO = z.infer<typeof registerUserSchema>;
+export type CreateUserDTO = z.infer<typeof createUserSchema>;
 /**
  * Data required to insert a new user into the database.
  * This DTO aligns with the columns in the 'users' table.
@@ -28,15 +23,6 @@ export interface User {
 export interface AddressInput {
   street_details: string;
   commune_id: number;
-}
-
-export interface CreateUserDTO {
-  email: string;
-  phone_number?: string;
-  password_hash: string;
-  password: string;
-  addresses?: AddressInput[];
-  roles: { role: string }[];
 }
 
 /**

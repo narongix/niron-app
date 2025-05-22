@@ -11,10 +11,12 @@ describe('UserService.register', () => {
     const dto = {
       email: 'jane@example.com',
       password: 'plaintext',
-      password_hash: '',
       addresses: [
         { street_details: '456 Elm St', commune_id: 2 }
-      ]
+      ],
+      roles:[{role:'admin'}],
+      is_phone_verified: false,
+      is_verified: false
     };
     (UserDAO.create as jest.Mock).mockResolvedValue({
       id: 10,

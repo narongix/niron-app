@@ -32,16 +32,22 @@ export class UserDAO {
         // 2) load their roles
         const roles = await this.loadRoles(user.id);
 
-        return { ...user, roles };
+        return { ...user};//, roles 
     }
     static async findById(id: number): Promise<User | null> {
         const [user] = await db<User>(this.table).where({ id });
         if (!user) return null;
 
         // 2) load their roles
+        let rolesArray=[];
         const roles = await this.loadRoles(user.id);
+        for (let i = 0; i < roles.length; i++) {
 
-        return { ...user, roles };
+        }
+
+        return { 
+            ...user, 
+            }; // roles
     }
 
     // 1) Internal—fetches everything (e.g. for admin dashboards):
