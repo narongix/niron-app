@@ -38,13 +38,13 @@ export class AuthService {
     const accessToken = jwt.sign(
       { userId: user.id },
       JWT_SECRET!,
-      { expiresIn: '1d' }
+      { expiresIn: '10m' }
     );
 
     const refreshToken = uuidv4();
     const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
     await RefreshTokenDAO.create(user.id, refreshToken, expiresAt);
-  
+
     return { user, accessToken, refreshToken };
   }
 
@@ -62,7 +62,7 @@ export class AuthService {
     const accessToken = jwt.sign(
       { userId: row.user_id },
       JWT_SECRET!,
-      { expiresIn: '1d' }
+      { expiresIn: '10m' }
     );
     const newRefresh = uuidv4();
     const newExpires = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000);

@@ -9,7 +9,7 @@ import logger from '../config/pino';
 // console.log('\x1b[34m%s\x1b[0m', `JWT_SECRET: ${JWT_SECRET}`);
 
 export class UserService {
-    static async register(dto: RegisterUserDTO ) {
+    static async register(dto: RegisterUserDTO) {
         const hash = await bcrypt.hash(dto.password, 12);
         //get the user id and update the user roles
         const user = await UserDAO.create({ ...dto, password_hash: hash });
@@ -75,7 +75,7 @@ export class UserService {
         const user = await UserDAO.findById(userId);
         console.log({ user });
         if (user) {
-            if (user.roles.some(r => r.role === 'admin')) {
+            if (user.roles.some(role => role.role === 'admin')) {
                 throw new Error('Cannot delete admin user');
             }
             await UserDAO.deleteUser(userId);

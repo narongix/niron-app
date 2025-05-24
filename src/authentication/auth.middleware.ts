@@ -3,6 +3,19 @@ import passport from "../config/passport";
 import logger from '../config/pino';
 
 export const authMiddleware: RequestHandler = (req, res, next) => {
+
+    // ─── DEV BYPASS ──────────────────────────────────────────────
+    if (
+        process.env.NODE_ENV === 'development' &&
+        req.header('X-NoAuth') === 'true'
+    ) {
+        // pretend they’re logged in as user #1 with admin rights:
+        (req as any).user = { id: 1, roles: [{ role: 'admin' }] };
+        return next();
+    }
+    // ─── NORMAL AUTH FLOW ────────────────────────────────────────
+    // e.g. passport.authenticate('jwt', …)(req, res, next)
+    // or whatever your existing code does
     passport.authenticate(
         'jwt',
         { session: false },
@@ -12,8 +25,8 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
             if (!user) {
 
                 const key = info.message ?? 'Unauthorized';
-            
-                const { code, message } = AuthErrorMap[key] || AuthErrorMap.Unauthorized; 
+
+                const { code, message } = AuthErrorMap[key] || AuthErrorMap.Unauthorized;
                 logger.warn({ error: info }, `Auth error: ${key}`);
                 return res.status(401).json({ code, message });
             }

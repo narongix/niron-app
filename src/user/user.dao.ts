@@ -32,22 +32,19 @@ export class UserDAO {
         // 2) load their roles
         const roles = await this.loadRoles(user.id);
 
-        return { ...user};//, roles 
+        return { ...user, roles };//
     }
     static async findById(id: number): Promise<User | null> {
         const [user] = await db<User>(this.table).where({ id });
         if (!user) return null;
 
         // 2) load their roles
-        let rolesArray=[];
+
         const roles = await this.loadRoles(user.id);
-        for (let i = 0; i < roles.length; i++) {
 
-        }
-
-        return { 
-            ...user, 
-            }; // roles
+        return {
+            ...user, roles
+        }; // roles
     }
 
     // 1) Internal—fetches everything (e.g. for admin dashboards):
@@ -71,13 +68,25 @@ export class UserDAO {
 
     //Set user role without deleting the existing roles
 
-    static loadRoles = async (userId: number): Promise<string[]> => {
-        // 2) load their roles
-        const roles: string[] = await db<string>(this.ROLES_TBL)
-            .join(this.USER_ROLES_TBL, `${this.ROLES_TBL}.id`, `${this.USER_ROLES_TBL}.role_id`)
+    // static loadRoles = async (userId: number): Promise<string[]> => {
+    //     // 2) load their roles
+    //     const roles: string[] = await db<string>(this.ROLES_TBL)
+    //         .join(this.USER_ROLES_TBL, `${this.ROLES_TBL}.id`, `${this.USER_ROLES_TBL}.role_id`)
+    //         .where(`${this.USER_ROLES_TBL}.user_id`, userId)
+    //         .pluck(`${this.ROLES_TBL}.name`);
+    //     return roles;
+    // }
+
+
+    static loadRoles = async (userId: number): Promise<{ role: string }[]> => {
+        return await db<{ role: string }>(this.ROLES_TBL)
+            .join(
+                this.USER_ROLES_TBL,
+                `${this.ROLES_TBL}.id`,
+                `${this.USER_ROLES_TBL}.role_id`
+            )
             .where(`${this.USER_ROLES_TBL}.user_id`, userId)
-            .pluck(`${this.ROLES_TBL}.name`);
-        return roles;
+            .select(`${this.ROLES_TBL}.name as role`);
     }
 
     /**

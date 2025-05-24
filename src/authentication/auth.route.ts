@@ -4,7 +4,9 @@ import { AuthService } from './auth.service';
 import { authMiddleware } from './auth.middleware';
 import { validateBody } from '../middlwares/validate';
 // import { registerSchema } from '../schema/register.schema';
-import { registerUserSchema } from '@my-org/schemas';
+// import { registerUserSchema } from '@my-org/schemas';
+import {registerUserSchema} from '../schema/src/index';
+
 
 import logger from '../config/pino';
 
